@@ -1,0 +1,22 @@
+# Dependencies and build output
+**/node_modules/
+**/dist/
+**/dist-ssr/
+**/coverage/
+
+# Local configuration and secrets
+**/.env
+**/.env.*
+!**/.env.example
+
+# Generated files and logs
+*.tsbuildinfo
+*.bak
+*.log
+npm-debug.log*
+
+# Operating system and IDE files
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

@@ -1,0 +1,90 @@
+### Fichier pour l'extension « REST Client » (VS Code) – lancer l'API d'abord
+@base = http://localhost:3000
+@adminEmail = A_REMPLACER_PAR_ADMIN_EMAIL
+@adminPassword = A_REMPLACER_PAR_ADMIN_PASSWORD
+@gerantEmail = A_REMPLACER_PAR_GERANT_EMAIL
+@gerantPassword = A_REMPLACER_PAR_GERANT_PASSWORD
+@proprioEmail = A_REMPLACER_PAR_PROPRIETAIRE_EMAIL
+@proprioPassword = A_REMPLACER_PAR_PROPRIETAIRE_PASSWORD
+
+### 1. Connexion Admin (compte créé automatiquement au 1er démarrage)
+# @name loginAdmin
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{adminEmail}}", "password": "{{adminPassword}}" }
+
+###
+@tokenAdmin = {{loginAdmin.response.body.access_token}}
+
+### 2. Connexion Gérant (compte initial)
+# @name loginGerant
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{gerantEmail}}", "password": "{{gerantPassword}}" }
+
+###
+@tokenGerant = {{loginGerant.response.body.access_token}}
+
+### 3. Créer une catégorie
+POST {{base}}/categories
+Authorization: Bearer {{tokenGerant}}
+Content-Type: application/json
+
+{ "nom": "Informatique" }
+
+### 4. Créer un produit (categorieId = id renvoyé ci-dessus)
+POST {{base}}/products
+Authorization: Bearer {{tokenGerant}}
+Content-Type: application/json
+
+{ "reference": "CLV-001", "nom": "Clavier", "prix": 12.5, "seuilAlerte": 5, "categorieId": 1 }
+
+### 5. Lister / rechercher les produits
+GET {{base}}/products?recherche=cla&enAlerte=true
+Authorization: Bearer {{tokenGerant}}
+
+### 6. Entrée de stock
+POST {{base}}/stock/mouvements
+Authorization: Bearer {{tokenGerant}}
+Content-Type: application/json
+
+{ "produitId": 1, "type": "ENTREE", "quantite": 10, "motif": "Réapprovisionnement" }
+
+### 7. Sortie de stock
+POST {{base}}/stock/mouvements
+Authorization: Bearer {{tokenGerant}}
+Content-Type: application/json
+
+{ "produitId": 1, "type": "SORTIE", "quantite": 6, "motif": "Vente" }
+
+### 8. Connexion Propriétaire (compte initial)
+# @name loginProprio
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{proprioEmail}}", "password": "{{proprioPassword}}" }
+
+###
+@tokenProprio = {{loginProprio.response.body.access_token}}
+
+### 9. Alertes ouvertes (Propriétaire)
+GET {{base}}/stock/alertes?traitee=false
+Authorization: Bearer {{tokenProprio}}
+
+### 10. Historique des mouvements (filtres : type, produitId, from, to, page, limit)
+GET {{base}}/stock/mouvements?type=SORTIE&page=1&limit=20
+Authorization: Bearer {{tokenProprio}}
+
+### 11. Rapport de stock
+GET {{base}}/reports/stock
+Authorization: Bearer {{tokenProprio}}
+
+### 12. Rapport des mouvements sur une période
+GET {{base}}/reports/mouvements?from=2026-01-01&to=2026-12-31
+Authorization: Bearer {{tokenProprio}}
+
+### 13. Journal de la plateforme (Propriétaire uniquement)
+GET {{base}}/logs?limit=50
+Authorization: Bearer {{tokenProprio}}
