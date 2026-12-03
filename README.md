@@ -1,4 +1,4 @@
-# Gestion de stock
+# Gestion-Stock
 
 Application de gestion de stock composée d'une API NestJS/MySQL et d'une interface React.
 
